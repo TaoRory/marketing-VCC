@@ -92,6 +92,8 @@ export const member = pgTable("member", {
   email: text("email").notNull().unique(), // luôn chữ thường
   name: text("name").notNull(),
   role: roleEnum("role").notNull().default("editor"),
+  /** Chức danh để hiển thị, ví dụ "Giám đốc". Không ảnh hưởng quyền; null thì hiện tên vai trò. */
+  title: text("title"),
   active: boolean("active").notNull().default(true),
   createdAt: ts("created_at").notNull().defaultNow(),
 });

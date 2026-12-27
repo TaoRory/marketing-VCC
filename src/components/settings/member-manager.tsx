@@ -5,7 +5,7 @@ import { useMemo, useRef, useState, type FormEvent } from "react";
 import { ActionAlert, ConfirmDialog, fieldProps, focusFirstError, useAction, useDiscard } from "@/components/posts/form";
 import { useToast } from "@/components/posts/toast-provider";
 import { Avatar, Badge, Button, EmptyState, Field, Input, PageHeader, Select, Sheet, TableShell } from "@/components/ui";
-import { vi } from "@/content/vi";
+import { roleLabel, vi } from "@/content/vi";
 import { ROLES, type MemberView, type Role } from "@/domain/types";
 import { addMemberAction, updateMemberAction } from "@/server/actions";
 import { ConflictNotice } from "./conflict-notice";
@@ -71,7 +71,7 @@ export function MemberManager({ members, selfId, systemAdminIds }: Props) {
                     </span>
                   </td>
                   <td className="hidden wrap-anywhere xl:table-cell"><MemberEmail email={m.email} /></td>
-                  <td>{vi.role[m.role]}</td>
+                  <td>{roleLabel(m)}{m.title && <span className="block text-meta text-muted">{t.access(vi.role[m.role])}</span>}</td>
                   <td>{status(m)}</td>
                   <td>
                     <span className="flex flex-wrap justify-end gap-2">
@@ -90,7 +90,7 @@ export function MemberManager({ members, selfId, systemAdminIds }: Props) {
               <li key={m.id} className="grid gap-1 py-3">
                 <div className="flex items-start justify-between gap-3">{name(m)}{status(m)}</div>
                 <p className="wrap-anywhere text-muted"><MemberEmail email={m.email} /></p>
-                <div className="flex items-center justify-between gap-3"><p>{vi.role[m.role]}</p>{edit(m)}</div>
+                <div className="flex items-center justify-between gap-3"><p>{roleLabel(m)}{m.title && <span className="text-meta text-muted"> · {t.access(vi.role[m.role])}</span>}</p>{edit(m)}</div>
               </li>
             ))}
           </ul>
@@ -142,11 +142,11 @@ function SwitchDialog({ member, self, systemAdmin, onClose }: {
 }
 
 /** stored: email đúng như máy chủ đang lưu, kể cả địa chỉ giả, để gửi làm giá trị đã thấy. Không có ô nhập. */
-type MemberForm = { name: string; email: string; role: Role; stored: string };
+type MemberForm = { name: string; email: string; role: Role; title: string; stored: string };
 const toForm = (member: MemberView | null): MemberForm =>
   member
-    ? { name: member.name, email: hasNoEmail(member.email) ? "" : member.email, role: member.role, stored: member.email }
-    : { name: "", email: "", role: "editor", stored: "" };
+    ? { name: member.name, email: hasNoEmail(member.email) ? "" : member.email, role: member.role, title: member.title ?? "", stored: member.email }
+    : { name: "", email: "", role: "editor", title: "", stored: "" };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -178,14 +178,15 @@ function MemberSheet({ member, self, systemAdmin, onClose, onSwitch }: {
     const found = check();
     if (found.name || found.email) return focusFirstError(form.current);
     // Chỉ gửi trường thật sự đổi, kèm giá trị đã thấy: màn hình cũ không trả lại quyền người khác vừa thu hồi.
-    const next = { name: f.name.trim(), role: f.role, email: f.email.trim() };
-    const keys = (["name", "role", "email"] as const).filter(key => next[key] !== base[key]);
+    const next = { name: f.name.trim(), role: f.role, email: f.email.trim(), title: f.title.trim() };
+    const keys = (["name", "role", "email", "title"] as const).filter(key => next[key] !== base[key]);
     if (member && keys.length === 0) return onClose();
     run(
       async () => {
         const result = member
-          ? await updateMemberAction(member.id, pick(next, keys), pick({ name: base.name, role: base.role, email: base.stored }, keys))
-          : await addMemberAction({ name: next.name, email: next.email, role: next.role });
+          ? await updateMemberAction(member.id, pick({ ...next, title: next.title || null }, keys),
+            pick({ name: base.name, role: base.role, email: base.stored, title: base.title || null }, keys))
+          : await addMemberAction({ name: next.name, email: next.email, role: next.role, title: next.title || null });
         if (!result.ok && result.error === "conflict") {
           awaitLatest();
           router.refresh();
@@ -219,6 +220,10 @@ function MemberSheet({ member, self, systemAdmin, onClose, onSwitch }: {
             <Input {...fieldProps("member-email", emailError, true)} type="email" required={!member || !hasNoEmail(base.stored)}
               maxLength={254} autoComplete="off" value={f.email} onChange={e => set({ email: e.target.value })} />
           </Field>
+          <Field htmlFor="member-title" label={t.jobTitle} hint={t.jobTitleHint}>
+            <Input {...fieldProps("member-title", undefined, true)} maxLength={60} autoComplete="off"
+              value={f.title} onChange={e => set({ title: e.target.value })} />
+          </Field>
           {self && f.email.trim() !== base.email && <p className="text-warning">{t.selfEmail}</p>}
           <Field htmlFor="member-role" label={t.role} hint={f.role === "admin" ? t.adminHint : t.editorHint}>
             <Select {...fieldProps("member-role", undefined, true)} value={f.role}
@@ -230,7 +235,7 @@ function MemberSheet({ member, self, systemAdmin, onClose, onSwitch }: {
           {member?.role === "admin" && f.role !== "admin" && systemAdmin && <p className="text-warning">{t.systemAdmin}</p>}
           {error?.code === "conflict" ? (
             <ConflictNotice overlaps={overlaps.filter(key => key !== "stored").map(key => ({
-              label: t[key], value: key === "role" ? vi.role[base.role] : base[key],
+              label: key === "title" ? t.jobTitle : t[key], value: key === "role" ? vi.role[base.role] : base[key],
             }))} />
           ) : !(error?.fields?.email && emailError) && <ActionAlert error={error} />}
           {member && (

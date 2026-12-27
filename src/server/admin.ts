@@ -150,25 +150,29 @@ const emailSchema = z
   .toLowerCase()
   .pipe(z.email().max(254));
 
+/** Chức danh; để trống nghĩa là không có. */
+const titleSchema = z.string().trim().max(60).nullable().transform((s) => s || null);
+
 const addMemberSchema = z
   .object({
     email: emailSchema,
     name: z.string().trim().min(1).max(100),
     role: z.enum(ROLES),
+    title: titleSchema.optional(),
   })
   .strict();
 
 /** Thêm thành viên; email lưu chữ thường. Trùng email: invalid_input { email: ["taken"] }. */
 export async function addMember(
   actor: Actor,
-  input: { email: string; name: string; role: (typeof ROLES)[number] },
+  input: { email: string; name: string; role: (typeof ROLES)[number]; title?: string | null },
 ): Promise<Result<MemberView>> {
   return guard(async () => {
     requireAdminActor(actor);
     const v = parse(addMemberSchema, input);
     const rows = await db
       .insert(member)
-      .values({ email: v.email, name: v.name, role: v.role, active: true })
+      .values({ email: v.email, name: v.name, role: v.role, title: v.title ?? null, active: true })
       .onConflictDoNothing({ target: member.email })
       .returning();
     if (rows.length === 0) throw new Fail("invalid_input", { email: ["taken"] });
@@ -181,6 +185,7 @@ const memberPatchSchema = z
     email: emailSchema.optional(),
     name: z.string().trim().min(1).max(100),
     role: z.enum(ROLES),
+    title: titleSchema,
     active: z.boolean(),
   })
   .partial()
@@ -189,7 +194,7 @@ const memberPatchSchema = z
 /** Khoá chung để hai lệnh hạ/khoá admin đồng thời không cùng lọt qua kiểm tra "admin cuối cùng". */
 const ADMIN_LOCK_KEY = 0x7663636d; // "vccm"
 
-const MEMBER_FIELDS = ["email", "name", "role", "active"] as const;
+const MEMBER_FIELDS = ["email", "name", "role", "title", "active"] as const;
 
 /**
  * Sửa thành viên. patch: chỉ các trường đổi; expected: giá trị người dùng đã thấy cho các trường đó,
@@ -199,8 +204,8 @@ const MEMBER_FIELDS = ["email", "name", "role", "active"] as const;
 export async function updateMember(
   actor: Actor,
   id: string,
-  patch: { email?: string; name?: string; role?: (typeof ROLES)[number]; active?: boolean },
-  expected: { email?: string; name?: string; role?: (typeof ROLES)[number]; active?: boolean },
+  patch: { email?: string; name?: string; role?: (typeof ROLES)[number]; title?: string | null; active?: boolean },
+  expected: { email?: string; name?: string; role?: (typeof ROLES)[number]; title?: string | null; active?: boolean },
 ): Promise<Result<MemberView>> {
   return guard(async () => {
     requireAdminActor(actor);
@@ -227,7 +232,7 @@ export async function updateMember(
       }
       const [updated] = await tx
         .update(member)
-        .set({ email: next.email, name: next.name, role: next.role, active: next.active })
+        .set({ email: next.email, name: next.name, role: next.role, title: next.title, active: next.active })
         .where(eq(member.id, id))
         .returning();
       // Khoá, mở lại hoặc đổi email: xoá tài khoản đăng nhập kèm mọi phiên, để phiên cũ không sống lại

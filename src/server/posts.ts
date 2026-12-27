@@ -166,7 +166,7 @@ export function toChannelView(c: ChannelRow): ChannelView {
 }
 
 export function toMemberView(m: MemberRow): MemberView {
-  return { id: m.id, name: m.name, email: m.email, role: m.role, active: m.active };
+  return { id: m.id, name: m.name, email: m.email, role: m.role, title: m.title, active: m.active };
 }
 
 type Q = typeof db | Tx;

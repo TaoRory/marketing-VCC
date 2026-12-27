@@ -284,6 +284,7 @@ export const vi = {
     emailEditHint: "Nếu đổi email, người này cần đăng nhập lại bằng email mới. Các bài đã giao vẫn giữ nguyên.",
     noEmailHint: "Người này chưa có email nên chưa đăng nhập được, nhưng vẫn được giao bài. Bạn có thể để trống và bổ sung sau.",
     selfEmail: "Đây là tài khoản của bạn. Sau khi lưu, bạn cần đăng nhập lại bằng email mới.",
+    jobTitle: "Chức danh", jobTitleHint: "Không bắt buộc. Chỉ để hiển thị, không thay đổi quyền.", access: (role: string) => `Quyền: ${role}`,
     noEmail: "Chưa có email", cannotSignIn: "Chưa đăng nhập được",
     adminHint: "Quản lý có thể giao bài, duyệt bài, chốt báo cáo và thay đổi cài đặt.",
     editorHint: "Nhân viên có thể xem tất cả bài và làm những bài được giao.",
@@ -360,3 +361,6 @@ export const vi = {
     unexpected: "Có lỗi khi xử lý yêu cầu. Bạn thử lại hoặc báo cho quản lý nếu lỗi lặp lại.",
   } satisfies Record<ErrorCode, string>,
 } as const;
+
+/** Chức danh nếu có, không thì tên vai trò. */
+export const roleLabel = (person: { role: Role; title?: string | null }): string => person.title || vi.role[person.role];

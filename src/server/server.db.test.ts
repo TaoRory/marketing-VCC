@@ -829,6 +829,15 @@ describe("admin", () => {
     expect(await A.updateMember(admin, ids.admin2, { name: "X" }, null as never)).toMatchObject({ ok: false, error: "invalid_input" });
   });
 
+  it("chức danh: thêm, sửa, xoá; không đụng tới quyền; form cũ thì conflict", async () => {
+    const id = ids.admin2;
+    expect(await A.updateMember(admin, id, { title: "  Giám đốc " }, { title: null })).toMatchObject({ ok: true, data: { title: "Giám đốc", role: "admin" } });
+    expect(await A.updateMember(admin, id, { title: "Khác" }, { title: null })).toEqual({ ok: false, error: "conflict" });
+    expect(await A.updateMember(admin, id, { title: " " }, { title: "Giám đốc" })).toMatchObject({ ok: true, data: { title: null, role: "admin" } });
+    expect(await A.updateMember(admin, id, { title: "x".repeat(61) }, { title: null })).toMatchObject({ ok: false, error: "invalid_input" });
+    expect(await A.addMember(admin, { email: "moi@vcc.vn", name: "Mới", role: "editor", title: "Thiết kế" })).toMatchObject({ ok: true, data: { title: "Thiết kế", role: "editor" } });
+  });
+
   it("form kênh cũ: lệch giá trị đã thấy thì conflict, không hoàn tác thay đổi của người khác", async () => {
     // A tắt kênh và đổi mục tiêu
     expect((await A.updateChannel(admin, "facebook-page", { active: false, targetMin: 2, targetMax: 3 }, { active: true, targetMin: 3, targetMax: 4 })).ok).toBe(true);

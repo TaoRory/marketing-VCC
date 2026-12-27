@@ -14,7 +14,7 @@ export const getActor = cache(async (): Promise<Actor | null> => {
   const session = await getAuth().api.getSession({ headers: requestHeaders });
   if (!session) return null;
   const member = await findActiveMember(session.user.email);
-  return member && { id: member.id, name: member.name, email: member.email, role: member.role };
+  return member && { id: member.id, name: member.name, email: member.email, role: member.role, title: member.title };
 });
 
 export async function requireActor(): Promise<Actor> {
@@ -57,10 +57,10 @@ export async function devLoginAction(form: FormData): Promise<void> {
 }
 
 /** Danh sách để chọn khi đăng nhập dev; null nghĩa là không được hiện form dev. */
-export async function devLoginMembers(): Promise<{ email: string; name: string; role: Actor["role"] }[] | null> {
+export async function devLoginMembers(): Promise<{ email: string; name: string; role: Actor["role"]; title: string | null }[] | null> {
   if (!isDevLoginEnabled()) return null;
   return db
-    .select({ email: schema.member.email, name: schema.member.name, role: schema.member.role })
+    .select({ email: schema.member.email, name: schema.member.name, role: schema.member.role, title: schema.member.title })
     .from(schema.member)
     .where(eq(schema.member.active, true))
     .orderBy(asc(schema.member.role), asc(schema.member.name));

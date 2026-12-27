@@ -3,7 +3,7 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { MemberEmail } from "@/components/settings/member-email";
 import { SubmitButton } from "@/components/settings/submit-button";
-import { vi } from "@/content/vi";
+import { roleLabel, vi } from "@/content/vi";
 import { devLoginAction, devLoginMembers, getActor, signInWithGoogleAction } from "@/server/session";
 
 export const metadata: Metadata = { title: `${vi.login.title} | ${vi.nav.brand}` };
@@ -51,7 +51,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
                       {member.name}
                       <span className="block text-meta font-normal text-muted"><MemberEmail email={member.email} badge={false} /></span>
                     </span>
-                    <span className="text-meta font-normal text-muted">{vi.role[member.role]}</span>
+                    <span className="text-meta font-normal text-muted">{roleLabel(member)}</span>
                   </SubmitButton>
                 </form>
               </li>

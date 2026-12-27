@@ -68,7 +68,8 @@ export const ASSET_KINDS = ["image", "video", "document", "other"] as const;
 export type AssetKind = (typeof ASSET_KINDS)[number];
 
 /** Người đang đăng nhập. */
-export type Actor = { id: string; name: string; email: string; role: Role };
+/** title: chức danh để hiển thị, không ảnh hưởng quyền. */
+export type Actor = { id: string; name: string; email: string; role: Role; title?: string | null };
 
 export type AssetView = {
   id: string;
@@ -104,6 +105,8 @@ export type MemberView = {
   name: string;
   email: string;
   role: Role;
+  /** Chức danh để hiển thị, không ảnh hưởng quyền. Báo cáo đã chốt từ trước có thể không có trường này. */
+  title?: string | null;
   active: boolean;
 };
 

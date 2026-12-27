@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useSessionValue } from "@/components/posts/session-store";
 import { Drawer } from "@/components/ui";
-import { vi } from "@/content/vi";
+import { roleLabel, vi } from "@/content/vi";
 import type { Actor } from "@/domain/types";
 import { SearchBox } from "./search-box";
 
@@ -33,7 +33,7 @@ const groups: { label: string; admin?: boolean; items: NavItem[] }[] = [
 ];
 
 export type AppShellProps = {
-  user: Pick<Actor, "name" | "role">;
+  user: Pick<Actor, "name" | "role" | "title">;
   activePath: string;
   /** Từ đang tìm, để ô tìm kiếm hiện lại đúng chữ. */
   query: string;
@@ -88,7 +88,7 @@ function Account({ user, signOut, compact }: Pick<AppShellProps, "user" | "signO
       </span>
       <div className={compact ? "sr-only" : "min-w-0 flex-1"}>
         <p className="font-medium wrap-anywhere">{user.name}</p>
-        <p className="text-meta text-side-muted">{vi.role[user.role]}</p>
+        <p className="text-meta text-side-muted">{roleLabel(user)}</p>
       </div>
       <form action={signOut}>
         <button type="submit" aria-label={t.signOut} title={t.signOut} className={darkButton}>

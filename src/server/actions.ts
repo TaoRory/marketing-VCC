@@ -98,15 +98,15 @@ export async function updateChannelAction(
   return withActor((a) => updateChannel(a, id, patch, expected));
 }
 
-export async function addMemberAction(input: { email: string; name: string; role: Role }): Promise<Result<MemberView>> {
+export async function addMemberAction(input: { email: string; name: string; role: Role; title?: string | null }): Promise<Result<MemberView>> {
   return withActor((a) => addMember(a, input));
 }
 
 /** patch: chỉ các trường đã đổi; expected: giá trị người dùng đã thấy cho các trường đó. */
 export async function updateMemberAction(
   id: string,
-  patch: { email?: string; name?: string; role?: Role; active?: boolean },
-  expected: { email?: string; name?: string; role?: Role; active?: boolean },
+  patch: { email?: string; name?: string; role?: Role; title?: string | null; active?: boolean },
+  expected: { email?: string; name?: string; role?: Role; title?: string | null; active?: boolean },
 ): Promise<Result<MemberView>> {
   return withActor((a) => updateMember(a, id, patch, expected));
 }

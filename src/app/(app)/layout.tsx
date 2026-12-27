@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <ToastProvider>
       <AppFrame
-        user={{ name: actor.name, role: actor.role }}
+        user={{ name: actor.name, role: actor.role, title: actor.title }}
         signOut={signOutAction}
         action={create && <CreatePostButton channels={create[0]} members={create[1]} />}
       >
