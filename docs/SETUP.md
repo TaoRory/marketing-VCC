@@ -42,6 +42,8 @@ Nên dùng địa chỉ Gmail hoặc Google Workspace khi có thể, và khoá t
 
 App đọc Drive bằng một "tài khoản máy" (service account), không dùng tài khoản của ai trong công ty.
 
+**Cách dùng tạm:** nếu chưa tạo được tài khoản máy, bạn chia sẻ thư mục cho "Bất kỳ ai có đường liên kết" với quyền **Người xem**, rồi chỉ điền `DRIVE_ROOT_FOLDER_ID`. Ai có link cũng xem được thư mục, nên chỉ để tư liệu sẽ đăng công khai. Khi có tài khoản máy, bạn điền thêm `GOOGLE_SERVICE_ACCOUNT_B64` rồi tắt chia sẻ bằng link; tư liệu đã gắn vào bài vẫn giữ nguyên.
+
 1. Trong dự án vừa tạo, vào **APIs & Services > Library**, tìm **Google Drive API**, bấm **Enable**.
 2. Vào **IAM & Admin > Service Accounts > Create service account**, đặt tên ví dụ `doc-drive`, bấm **Done**. Không cần cấp thêm quyền nào.
 3. Bấm vào tài khoản vừa tạo, mở tab **Keys > Add key > Create new key > JSON**. Máy tải về một file `.json`.

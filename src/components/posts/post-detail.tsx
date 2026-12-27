@@ -289,29 +289,32 @@ export function PostDetail({ actor, post, events, siblings, channels, members, f
             )}
             {dialog !== "media" && <ActionAlert error={media.error} onReload={() => media.setError(null)} />}
             {post.media.length === 0 && <p className="text-muted">{vi.post.noMedia}</p>}
-            <ul className="divide-y divide-line">
+            {/* Ảnh hiện to, không cắt, để đọc được chữ trên ảnh khi duyệt mà không phải mở từng tệp. */}
+            <ul className="grid gap-4 sm:grid-cols-2">
               {post.media.map((asset) => (
-                <li key={asset.id} className="flex flex-wrap items-center gap-3 py-3">
-                  <button type="button" onClick={() => setPreview(asset)} aria-label={vi.library.largePreview(asset.name)} className="w-24 shrink-0 rounded-ui">
-                    <AssetThumb asset={asset} />
+                <li key={asset.id} className="grid content-start gap-2">
+                  <button type="button" onClick={() => setPreview(asset)} aria-label={vi.library.largePreview(asset.name)} className="rounded-ui">
+                    {asset.kind === "image" ? <AssetThumb asset={asset} size="large" className="aspect-[4/5]!" /> : <AssetThumb asset={asset} />}
                   </button>
-                  <span className="min-w-0 flex-1 basis-32">
-                    <span className="line-clamp-2 font-medium wrap-anywhere">{asset.name}</span>
-                    <span className="text-meta text-muted">{assetMeta(asset)}</span>
-                    {asset.missing && <span className="mt-1 flex"><MissingBadge /></span>}
-                  </span>
-                  <span className="ml-auto flex">
-                    <IconButton label={vi.library.largePreview(asset.name)} onClick={() => setPreview(asset)}><Eye aria-hidden /></IconButton>
-                    {!asset.missing && (
-                      <a href={`/api/media/${asset.id}/download`} download aria-label={vi.library.downloadFile(asset.name)}
-                        title={vi.library.downloadFile(asset.name)}
-                        className="ui-target inline-flex items-center justify-center rounded-ui hover:bg-subtle"><Download size={18} aria-hidden /></a>
-                    )}
-                    {canMedia && (
-                      <IconButton label={vi.post.removeMedia(asset.name)} disabled={busy}
-                        onClick={() => saveMedia(post.media.filter((a) => a.id !== asset.id).map((a) => a.id))}><X aria-hidden /></IconButton>
-                    )}
-                  </span>
+                  <div className="flex items-start gap-2">
+                    <span className="min-w-0 flex-1">
+                      <span className="line-clamp-2 font-medium wrap-anywhere">{asset.name}</span>
+                      <span className="text-meta text-muted">{assetMeta(asset)}</span>
+                      {asset.missing && <span className="mt-1 flex"><MissingBadge /></span>}
+                    </span>
+                    <span className="ml-auto flex">
+                      <IconButton label={vi.library.largePreview(asset.name)} onClick={() => setPreview(asset)}><Eye aria-hidden /></IconButton>
+                      {!asset.missing && (
+                        <a href={`/api/media/${asset.id}/download`} download aria-label={vi.library.downloadFile(asset.name)}
+                          title={vi.library.downloadFile(asset.name)}
+                          className="ui-target inline-flex items-center justify-center rounded-ui hover:bg-subtle"><Download size={18} aria-hidden /></a>
+                      )}
+                      {canMedia && (
+                        <IconButton label={vi.post.removeMedia(asset.name)} disabled={busy}
+                          onClick={() => saveMedia(post.media.filter((a) => a.id !== asset.id).map((a) => a.id))}><X aria-hidden /></IconButton>
+                      )}
+                    </span>
+                  </div>
                 </li>
               ))}
             </ul>

@@ -36,7 +36,8 @@ export async function thumbnailResponse(request: Request, id: string): Promise<R
   // Trình duyệt được giữ ảnh nhưng lần nào cũng phải hỏi lại, để người đã đăng xuất hoặc bị khoá không xem tiếp được.
   const cacheHeaders = { "Cache-Control": "private, no-cache, must-revalidate", ETag: etag };
   const known = request.headers.get("if-none-match")?.split(",").map((tag) => tag.trim().replace(/^W\//, ""));
-  if (known?.includes(etag)) return new Response(null, { status: 304, headers: cacheHeaders });
+  // Không biết giờ sửa (thư mục đọc qua link chia sẻ) thì không chắc ảnh cũ còn đúng: lấy lại.
+  if (asset.driveModifiedAt && known?.includes(etag)) return new Response(null, { status: 304, headers: cacheHeaders });
 
   try {
     const source = await getDriveSource();

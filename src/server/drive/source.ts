@@ -1,6 +1,7 @@
 import type { AssetKind } from "@/domain/types";
 import { env } from "@/lib/env";
 import { googleDriveSource, parseServiceAccount } from "./google";
+import { publicDriveSource } from "./public";
 
 export type DriveFile = {
   id: string;
@@ -55,7 +56,7 @@ export function assetKind(mimeType: string): AssetKind {
   return "other";
 }
 
-/** null = chưa cấu hình Drive. */
+/** null = chưa cấu hình Drive. Có mã thư mục mà chưa có service account: đọc thư mục qua link chia sẻ công khai. */
 export async function getDriveSource(): Promise<DriveSource | null> {
   const e = env("GOOGLE_SERVICE_ACCOUNT_B64", "DRIVE_ROOT_FOLDER_ID", "DRIVE_FAKE_DIR");
   // Nhánh này bị loại khỏi bản production vì NODE_ENV được thay bằng hằng số lúc build.
@@ -63,7 +64,8 @@ export async function getDriveSource(): Promise<DriveSource | null> {
     const { localDriveSource } = await import("./local");
     return localDriveSource(e.DRIVE_FAKE_DIR);
   }
-  if (!e.GOOGLE_SERVICE_ACCOUNT_B64 || !e.DRIVE_ROOT_FOLDER_ID) return null;
+  if (!e.DRIVE_ROOT_FOLDER_ID) return null;
+  if (!e.GOOGLE_SERVICE_ACCOUNT_B64) return publicDriveSource(e.DRIVE_ROOT_FOLDER_ID);
   const credentials = parseServiceAccount(e.GOOGLE_SERVICE_ACCOUNT_B64);
   if (!credentials) {
     console.error("GOOGLE_SERVICE_ACCOUNT_B64 không phải JSON service account mã hoá base64.");
