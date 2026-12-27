@@ -321,6 +321,7 @@ export const vi = {
     dev: "Đăng nhập thử nghiệm", devHint: "Chỉ có trên máy phát triển. Chọn một thành viên để vào ứng dụng.",
     errors: {
       not_allowed: "Tài khoản này chưa có quyền truy cập. Bạn hãy chọn tài khoản khác hoặc nhờ quản lý kiểm tra email.",
+      state_mismatch: "Lần đăng nhập này đã hết hạn. Bạn bấm nút bên dưới và chọn tài khoản lại, trong vòng 10 phút.",
       generic: "Đăng nhập không thành công. Bạn hãy thử lại hoặc liên hệ quản lý nếu vẫn gặp lỗi.",
       google_not_configured: "Chưa thiết lập đăng nhập bằng Google. Bạn nhờ quản trị viên kiểm tra cấu hình.",
       account_not_linked: "Email này từng gắn với một tài khoản Google khác. Bạn nhờ quản lý khóa rồi mở khóa lại tài khoản của bạn, sau đó đăng nhập lại.",

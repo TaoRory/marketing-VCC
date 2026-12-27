@@ -70,6 +70,9 @@ function createAuth() {
     baseURL: e.APP_URL,
     secret: e.BETTER_AUTH_SECRET,
     telemetry: { enabled: false },
+    // Mặc định cookie này chỉ sống 5 phút, ngắn hơn bản ghi trong DB (10 phút): người nhập mật khẩu
+    // hoặc mã xác minh Google lâu một chút là bị báo lỗi.
+    advanced: { cookies: { state: { attributes: { maxAge: 600 } } } },
     database: drizzleAdapter(db, {
       provider: "pg",
       schema: {

@@ -55,7 +55,7 @@ async function googleLogin(profile: { email: string; email_verified?: boolean; s
       headers: { cookie: cookiesOf(start) },
     }),
   );
-  return { consent, end, location: new URL(end.headers.get("location")!, APP), cookies: cookiesOf(end) };
+  return { start, consent, end, location: new URL(end.headers.get("location")!, APP), cookies: cookiesOf(end) };
 }
 
 async function actorFor(cookie: string) {
@@ -73,6 +73,12 @@ describe("đăng nhập Google", () => {
     expect(await actorFor(r.cookies)).toMatchObject({ email: "an@vietcham.vn", role: "editor" });
     const [account] = await db.select().from(schema.account);
     expect(account).toMatchObject({ accessToken: null, refreshToken: null, idToken: null });
+  });
+
+  it("cookie của lượt đăng nhập sống đủ 10 phút", async () => {
+    await addMember("an@vietcham.vn");
+    const { start } = await googleLogin({ email: "an@vietcham.vn" });
+    expect(start.headers.getSetCookie().find((c) => c.includes(".state="))).toMatch(/max-age=600\b/i);
   });
 
   it.each([
