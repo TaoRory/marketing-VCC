@@ -153,6 +153,7 @@ Biểu tượng Lucide 14 px đứng trước chữ. Bài hủy chỉ có một 
 
 - **`/`**: năm thẻ số (Hẹn đăng, Đã đăng, Quá hạn, Chờ duyệt, Tỷ lệ đúng hạn), rồi **Cần xử lý** và **Bài đã đăng** bên trái, **Theo kênh đăng** 352 px bên phải. Cuối trang là bảng theo người và theo trụ cột. Hẹn đăng và Đã đăng dẫn tới lịch đã lọc, Quá hạn và Chờ duyệt lọc ngay danh sách Cần xử lý, Tỷ lệ đúng hạn dẫn tới Bài đã đăng. Cần xử lý xếp quá hạn trước, rồi đến giờ, rồi sắp tới. Điện thoại: thẻ số hai cột, sau 5 bài có Xem tất cả.
 - **`/plan`**: 7 cột ngày hoặc bảng kênh × ngày từ 1280 px, hẹp hơn thì mỗi ngày hoặc mỗi kênh một thẻ. Nút cộng ở từng ngày tạo sẵn ngày đó. Giao nhiều bài dùng thanh dính đáy.
+- **`/year-plan`**: chỉ xem. Ba cách xem trên URL (`view`): theo quý, theo tháng, theo tuần. Chủ đề quý và tháng lấy từ bảng `year_plan`, bài theo tuần lấy từ lịch đăng nên luôn đúng trạng thái. Nhãn “Chưa chốt” cho mốc chưa xác nhận.
 - **`/library`**: lọc một hàng, lưới 5, 4, 3, 2 cột theo bề rộng. Tệp đã chọn viền đỏ, thanh dính đáy giữ lựa chọn khi đổi lọc và trang.
 - **`/tasks`**: chuyển Cần làm, Chờ duyệt, Đã đăng. Nhóm Quá hạn, Hôm nay, Sắp tới. Việc tiếp theo là nút ở cuối dòng.
 - **`/posts/[id]`**: nội dung bên trái, Việc tiếp theo và thông tin bên phải, dưới 960 px thì Việc tiếp theo lên đầu. Mỗi phần một thẻ.

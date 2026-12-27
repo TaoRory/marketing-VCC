@@ -158,7 +158,7 @@ Trong `.env`, điền `BETTER_AUTH_SECRET` và `ADMIN_EMAILS` (một email bất
 ```bash
 pnpm install
 pnpm db:migrate
-pnpm db:seed            # 12 kênh, quản lý trong ADMIN_EMAILS, và kế hoạch nếu có file content/plan-q1-2027.json
+pnpm db:seed            # 12 kênh, quản lý trong ADMIN_EMAILS, và kế hoạch nếu có file content/plan-q1-2027.json, content/year-plan-2027.json
 pnpm dev                # http://localhost:3200
 ```
 

@@ -1,4 +1,5 @@
-// Dữ liệu ban đầu dùng chung cho `pnpm db:seed` và lúc container khởi động. Chỉ thêm, không bao giờ sửa hay xoá.
+// Dữ liệu ban đầu dùng chung cho `pnpm db:seed` và lúc container khởi động. Chỉ thêm, không bao giờ sửa hay xoá,
+// trừ chủ đề cả năm: file trong content/ là bản gốc nên nạp lại sẽ thay bản cũ.
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -7,6 +8,7 @@ import { z } from "zod";
 import * as schema from "../src/db/schema";
 import { LANGUAGES, PILLARS, PRODUCTS } from "../src/domain/types";
 import { fromVn, isHhmm, isYmd } from "../src/domain/week";
+import { yearPlanSchema } from "../src/domain/year-plan";
 
 type Database = PostgresJsDatabase<typeof schema>;
 type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
@@ -185,9 +187,15 @@ function validatePlan(raw: unknown, channelIds: Set<string>): { rows: PlanRow[];
 
 const PLAN_FILE = "content/plan-q1-2027.json";
 
-/** Nội dung file kế hoạch, hoặc null khi không có file. */
-export function readPlan(): unknown {
-  const planPath = path.resolve(process.cwd(), PLAN_FILE);
+const YEAR_PLAN_FILE = "content/year-plan-2027.json";
+
+/** Bài đã lên lịch, hoặc null khi không có file. */
+export const readPlan = () => readJson(PLAN_FILE);
+/** Chủ đề cả năm, hoặc null khi không có file. */
+export const readYearPlan = () => readJson(YEAR_PLAN_FILE);
+
+function readJson(file: string): unknown {
+  const planPath = path.resolve(process.cwd(), file);
   if (!existsSync(planPath)) return null;
   try {
     return JSON.parse(readFileSync(planPath, "utf8"));
@@ -246,4 +254,18 @@ export async function insertPlan(tx: Tx, planRaw: unknown): Promise<{ rows: numb
     }
   }
   return { rows: rows.length, added: postsAdded };
+}
+
+/** Thay chủ đề của năm bằng nội dung file. File sai thì ném lỗi và không đổi gì. */
+export async function saveYearPlan(tx: Tx, raw: unknown): Promise<number> {
+  const parsed = yearPlanSchema.safeParse(raw);
+  if (!parsed.success) {
+    const errors = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`);
+    throw new Error(`${YEAR_PLAN_FILE} có ${errors.length} lỗi, chưa nạp gì:\n  - ${errors.join("\n  - ")}`);
+  }
+  const content = parsed.data;
+  const updatedAt = new Date();
+  await tx.insert(schema.yearPlan).values({ year: content.year, content, updatedAt })
+    .onConflictDoUpdate({ target: schema.yearPlan.year, set: { content, updatedAt } });
+  return content.year;
 }

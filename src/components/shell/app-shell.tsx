@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  CalendarDays, ChartColumn, Images, LayoutDashboard, ListTodo, LogOut, Megaphone, Menu, PanelLeft, Users,
+  CalendarDays, CalendarRange, ChartColumn, Images, LayoutDashboard, ListTodo, LogOut, Megaphone, Menu, PanelLeft, Users,
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
@@ -22,6 +22,7 @@ const groups: { label: string; admin?: boolean; items: NavItem[] }[] = [
     { href: "/tasks", label: t.tasks, icon: ListTodo },
   ] },
   { label: t.groups.content, items: [
+    { href: "/year-plan", label: t.yearPlan, icon: CalendarRange },
     { href: "/plan", label: t.plan, icon: CalendarDays },
     { href: "/library", label: t.library, icon: Images },
   ] },

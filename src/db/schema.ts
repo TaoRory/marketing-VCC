@@ -26,6 +26,7 @@ import {
   type WeekReport,
   type WeekSnapshot,
 } from "../domain/types";
+import type { YearPlan } from "../domain/year-plan";
 
 const ts = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -216,4 +217,11 @@ export const weeklyReport = pgTable("weekly_report", {
   nextWeek: text("next_week"),
   closedById: uuid("closed_by_id").references(() => member.id),
   closedAt: ts("closed_at").notNull().defaultNow(),
+});
+
+/** Chủ đề cả năm theo quý, tháng, tuần. Chưa sửa được trong app: file content/year-plan-*.json là bản gốc, nạp lại bằng db:seed. */
+export const yearPlan = pgTable("year_plan", {
+  year: integer("year").primaryKey(),
+  content: jsonb("content").$type<YearPlan>().notNull(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
 });
