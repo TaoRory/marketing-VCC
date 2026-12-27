@@ -39,3 +39,17 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+!.env.example
+/dev-drive/
+/.orca-specs/
+
+# Bản sao lưu cơ sở dữ liệu
+*.dump
+*.dump.gz
+*.sql.gz
+sao-luu*
+backup*
+
+# Kế hoạch, nghiên cứu và báo cáo là tài liệu nội bộ, chỉ giữ trên máy
+/content/

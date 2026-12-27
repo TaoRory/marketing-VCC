@@ -1,0 +1,62 @@
+# Bản chạy thật trên máy chủ. Hướng dẫn: docs/SETUP.md
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Giá trị lấy từ file .env nằm cạnh file này; thiếu biến bắt buộc thì compose báo tên biến và dừng.
+name: vcc-mkt-prod
+
+services:
+  app:
+    build: .
+    image: vcc-marketing
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://vcc:${POSTGRES_PASSWORD:?cần đặt trong .env}@db:5432/vcc_mkt
+      APP_URL: ${APP_URL:?cần đặt trong .env}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?cần đặt trong .env}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:?cần đặt trong .env}
+      GOOGLE_SERVICE_ACCOUNT_B64: ${GOOGLE_SERVICE_ACCOUNT_B64:-}
+      DRIVE_ROOT_FOLDER_ID: ${DRIVE_ROOT_FOLDER_ID:-}
+      CRON_SECRET: ${CRON_SECRET:?cần đặt trong .env}
+    # Chỉ mở cho reverse proxy trên chính máy chủ, không mở ra Internet.
+    ports: ["127.0.0.1:${APP_PORT:-3200}:3000"]
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vcc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?cần đặt trong .env}
+      POSTGRES_DB: vcc_mkt
+    volumes: ["dbdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vcc -d vcc_mkt"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Gọi đồng bộ Drive mỗi giờ.
+  sync:
+    image: vcc-marketing
+    restart: unless-stopped
+    init: true
+    depends_on:
+      app: { condition: service_healthy }
+    environment:
+      CRON_SECRET: ${CRON_SECRET:?cần đặt trong .env}
+    healthcheck: { disable: true }
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          wget -q -O - --header "Authorization: Bearer $$CRON_SECRET" --post-data "" http://app:3000/api/cron/drive-sync || echo "Đồng bộ Drive không thành công, sẽ thử lại sau 1 giờ"
+          echo
+          sleep 3600
+        done
+
+volumes:
+  dbdata:

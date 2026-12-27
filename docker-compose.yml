@@ -1,0 +1,13 @@
+# Postgres cho máy dev. Cổng 5436 để không đụng các dự án khác.
+name: vcc-mkt
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: vcc
+      POSTGRES_PASSWORD: vcc
+      POSTGRES_DB: vcc_mkt
+    ports: ["127.0.0.1:5436:5432"]
+    volumes: ["dbdata:/var/lib/postgresql/data"]
+volumes:
+  dbdata:

@@ -1,26 +1,150 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme static {
+  --color-canvas: #f1efe8;
+  --color-surface: #fefdfa;
+  --color-subtle: #ece7de;
+  --color-ink: #37302c;
+  --color-muted: #6b6256;
+  --color-line: #e2dcce;
+  --color-control: #8c8173;
+  --color-brand: #792930;
+  --color-brand-hover: #611f26;
+  --color-on-brand: #fffdfa;
+  --color-brand-soft: #f6eae7;
+  --color-bar: #99a3b6;
+  --color-side: #322a28;
+  --color-side-hover: #463c39;
+  --color-side-line: #4b413e;
+  --color-side-ink: #e7dfd4;
+  --color-side-muted: #ab9f91;
+  --color-topbar: #3d3330;
+  --color-topbar-chip: #594d49;
+  --color-focus: #135eac;
+  --color-info: #3b5680;
+  --color-info-soft: #e9eef6;
+  --color-warning: #7d5108;
+  --color-warning-soft: #fbf0d8;
+  --color-success: #33694f;
+  --color-success-soft: #e8f8f0;
+  --color-danger: #ab2a1c;
+  --color-danger-soft: #fdeae5;
+  --color-review: #64468c;
+  --color-review-soft: #f1ebf8;
+  --radius-ui: 0.5rem;
+  --radius-panel: 0.75rem;
+  --spacing-gutter: 1rem;
+  --spacing-section: 1.5rem;
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1.125rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-section: 1rem;
+  --text-section--line-height: 1.5rem;
+  --text-page: 1.3125rem;
+  --text-page--line-height: 1.75rem;
+  --text-stat: 1.875rem;
+  --text-stat--line-height: 2.25rem;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-lexend), Arial, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  :root { color-scheme: light; }
+  @media (min-width: 48rem) {
+    :root { --spacing-gutter: 1.5rem; }
+  }
+  body {
+    @apply min-h-dvh bg-canvas font-sans text-body text-ink;
+    font-variant-numeric: tabular-nums;
+  }
+  h1 { @apply text-page font-bold text-brand; }
+  h2 { @apply text-section font-semibold; }
+  button:enabled, select:enabled, input[type="checkbox"]:enabled { cursor: pointer; }
+  :disabled { cursor: not-allowed; }
+  ::placeholder { color: var(--color-muted); opacity: 1; }
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  :where(button, input, textarea, select, a, [tabindex]) { scroll-margin-block: 7rem; }
+  :where(section, li)[id], h2[id] { scroll-margin-top: 5rem; }
+  html:has(dialog:modal) { overflow: hidden; }
+  dialog::backdrop { background: rgb(50 42 40 / 55%); }
+}
+
+@layer components {
+  .ui-target { min-height: 2.25rem; min-width: 2.25rem; }
+  .ui-input {
+    @apply w-full min-w-0 rounded-ui border border-control bg-surface px-3 py-1.5 text-body text-ink;
+    @apply aria-invalid:border-danger disabled:bg-subtle disabled:text-muted;
+  }
+  select.ui-input {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23792930' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.7rem center;
+    background-repeat: no-repeat;
+    text-overflow: ellipsis;
+  }
+  .ui-filter { @apply border-brand font-medium text-brand; }
+  /* Vùng nâu đậm: vòng tiêu điểm sáng để thấy rõ. */
+  .ui-dark { --color-focus: #ffd98a; }
+  dialog:not(.ui-dark) { --color-focus: #135eac; }
+  .ui-card { @apply rounded-panel border border-line bg-surface; box-shadow: 0 1px 2px rgb(50 42 40 / 5%); }
+  @media (any-pointer: coarse), (max-width: 47.999rem) {
+    .ui-target { min-height: 2.75rem; min-width: 2.75rem; }
+    .ui-input { min-height: 2.75rem; font-size: 1rem; }
+  }
+  .ui-table-wrap { @apply overflow-x-auto rounded-panel border border-line bg-surface; }
+  .ui-list { @apply rounded-panel border border-line bg-surface px-4; }
+  .ui-list > * + * { @apply border-t border-line; }
+  /* Trong thẻ thì bảng và danh sách nằm phẳng, chỉ còn đường kẻ mảnh. */
+  .ui-card .ui-table-wrap { @apply rounded-none border-0 bg-transparent; }
+  .ui-card .ui-table :is(th, td):first-child { @apply pl-0; }
+  .ui-card .ui-table :is(th, td):last-child { @apply pr-0; }
+  .ui-card .ui-list { @apply rounded-none border-0 bg-transparent px-0; }
+  .ui-empty { @apply rounded-panel border border-line bg-surface p-6; }
+  :is(.ui-card, dialog) .ui-empty { @apply rounded-none border-0 bg-transparent px-0 py-4; }
+  .ui-table { @apply w-full text-left text-body; }
+  .ui-table :is(td, th) { @apply px-3 py-2.5 align-middle; }
+  .ui-table thead { @apply text-meta text-muted; }
+  .ui-table th { @apply font-semibold; }
+  .ui-table tbody tr { @apply border-t border-line; }
+  .ui-table tbody tr:is(:hover, :focus-within) { background: rgb(236 231 222 / 35%); }
+  .print-only { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@page { size: A4 portrait; margin: 14mm; }
+@media print {
+  :root { color-scheme: light; }
+  body, main, .print-report {
+    color: black !important;
+    background: white !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    min-height: auto !important;
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+  .print-report * { color: black !important; background: none !important; box-shadow: none !important; border-color: #999 !important; }
+  .ui-card { border: 0; padding: 0 !important; }
+  .no-print, dialog, button, [role="status"] { display: none !important; }
+  .print-only { display: block !important; }
+  .ui-table-wrap { overflow: visible !important; border: none; }
+  .ui-table { min-width: 0 !important; font-size: 9pt; }
+  .ui-table :is(td, th) { padding: 1.5mm; color: black; overflow-wrap: anywhere; }
+  thead { display: table-header-group; }
+  tr, figure, .keep-together { break-inside: avoid; }
+  h1, h2, h3, caption { break-after: avoid; }
+  p { orphans: 3; widows: 3; }
+  a { color: black; text-decoration: underline; }
 }

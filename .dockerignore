@@ -1,0 +1,22 @@
+.git
+.next
+.next-*
+node_modules
+dev-drive
+.orca-specs
+.vercel
+docs
+coverage
+*.tsbuildinfo
+*.log
+# Không bao giờ đưa bí mật vào image
+**/.env*
+# Bản sao lưu cơ sở dữ liệu
+**/*.dump
+**/*.dump.gz
+**/*.sql.gz
+**/sao-luu*
+**/backup*
+Dockerfile
+.dockerignore
+docker-compose*.yml
