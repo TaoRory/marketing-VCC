@@ -4,7 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { PostTitle, postHref, shortDateTime, weekLabel } from "@/components/posts";
+import { ImportantBadge, PostTitle, importantTint, postHref, shortDateTime, weekLabel } from "@/components/posts";
 import { ConfirmDialog, useAction } from "@/components/posts/form";
 import { useToast } from "@/components/posts/toast-provider";
 import { Button, ChannelMark, DueBadge, EmptyState, SegmentedControl, Select, StatusBadge, TableShell } from "@/components/ui";
@@ -147,7 +147,7 @@ export function TaskList({ tasks, today }: { tasks: Task[]; today: string }) {
             </thead>
             <tbody>
               {group.items.map(task => (
-                <tr key={task.post.id}>
+                <tr key={task.post.id} className={importantTint(task.post)}>
                   <td><When post={task.post} /></td>
                   <td>
                     <PostTitle post={task.post} from={url.here} />
@@ -155,7 +155,7 @@ export function TaskList({ tasks, today }: { tasks: Task[]; today: string }) {
                     <ReviewNote post={task.post} />
                   </td>
                   <td className="hidden xl:table-cell"><ChannelMark kind={task.post.channel.kind} label={task.post.channel.name} /></td>
-                  <td><StatusBadge status={task.post.status} label={vi.status[task.post.status]} /></td>
+                  <td><span className="flex flex-wrap gap-1"><ImportantBadge post={task.post} /><StatusBadge status={task.post.status} label={vi.status[task.post.status]} /></span></td>
                   <td>{stepAction(task)}</td>
                 </tr>
               ))}
@@ -163,7 +163,7 @@ export function TaskList({ tasks, today }: { tasks: Task[]; today: string }) {
           </TableShell>
           <ul className="ui-list md:hidden">
             {group.items.map(task => (
-              <li key={task.post.id} className="grid gap-2 py-3">
+              <li key={task.post.id} className={`grid gap-2 py-3 ${task.post.important ? "px-3" : ""} ${importantTint(task.post)}`}>
                 <PostTitle post={task.post} from={url.here} />
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   <ChannelMark kind={task.post.channel.kind} label={task.post.channel.name} />
@@ -171,7 +171,7 @@ export function TaskList({ tasks, today }: { tasks: Task[]; today: string }) {
                 </div>
                 <ReviewNote post={task.post} />
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <StatusBadge status={task.post.status} label={vi.status[task.post.status]} />
+                  <span className="flex flex-wrap gap-1"><ImportantBadge post={task.post} /><StatusBadge status={task.post.status} label={vi.status[task.post.status]} /></span>
                   {stepAction(task)}
                 </div>
               </li>

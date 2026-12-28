@@ -228,6 +228,16 @@ describe("updatePost: quyền", () => {
     expect(types).toEqual(["created", "edited", "edited", "media_changed"]);
   });
 
+  it("bài quan trọng: quản lý bật tắt được và có ghi lịch sử, editor thì không", async () => {
+    const [id] = await makePost();
+    expect((await current(id)).important).toBe(false);
+    expect(await P.updatePost(lan, id, 1, { important: true })).toMatchObject({ ok: false, error: "forbidden", fields: { important: ["forbidden"] } });
+    expect(await P.updatePost(admin, id, 1, { important: true })).toMatchObject({ ok: true, data: { important: true, version: 2 } });
+    expect(await P.updatePost(admin, id, 2, { important: false })).toMatchObject({ ok: true, data: { important: false, version: 3 } });
+    const notes = (await P.getPost(id))!.events.filter((e) => e.type === "edited").map((e) => e.note).sort();
+    expect(notes).toEqual(["Bỏ đánh dấu bài quan trọng", "Đánh dấu bài quan trọng"]);
+  });
+
   it("editor không sửa khi in_review, approved; admin sửa approved không mất duyệt", async () => {
     const [id] = await makePost();
     let p = await advance(id, ["in_progress", "in_review"]);

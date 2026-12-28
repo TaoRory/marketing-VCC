@@ -6,6 +6,7 @@ import { PostCard, PostRow, PostRowHead } from "@/components/posts";
 import { Button, Card, ChannelMark, EmptyState, ProgressToTarget, Select, StatCard, TableShell } from "@/components/ui";
 import { vi } from "@/content/vi";
 import type { DueState, PostView, WeekReport } from "@/domain/types";
+import { needsCarefulReview } from "@/domain/workflow";
 import { percent, periodLabel, targetRange } from "./format";
 import { LinkButton } from "./link-button";
 import { useUrlParams } from "./use-url-params";
@@ -18,6 +19,7 @@ const quick = {
   overdue: { label: t.overdue, match: (p: PostView) => p.dueState === "overdue" },
   due: { label: t.due, match: (p: PostView) => p.dueState === "due" },
   review: { label: t.inReview, match: (p: PostView) => p.status === "in_review" },
+  important: { label: vi.post.important, match: needsCarefulReview },
   unassigned: { label: t.unassigned, match: (p: PostView) => p.assignee === null },
 };
 type Quick = keyof typeof quick;

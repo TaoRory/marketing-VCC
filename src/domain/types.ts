@@ -128,6 +128,8 @@ export type PostView = {
   publishedUrl: string | null;
   publishedBy: MemberView | null;
   reviewNote: string | null;
+  /** Cần giám đốc đọc kỹ trước khi duyệt. */
+  important: boolean;
   media: AssetView[];
   version: number;
 };

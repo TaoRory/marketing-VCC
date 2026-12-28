@@ -240,6 +240,7 @@ async function buildViews(q: Q, rows: PostRow[], now = new Date()): Promise<Post
     publishedUrl: r.publishedUrl,
     publishedBy: r.publishedById ? mMap.get(r.publishedById) ?? null : null,
     reviewNote: r.reviewNote,
+    important: r.important,
     media: mediaByPost.get(r.id) ?? [],
     version: r.version,
   }));
@@ -494,6 +495,7 @@ const createSchema = z.object({
   product: z.enum(PRODUCTS),
   assigneeId: idSchema.nullish(),
   assetIds: uniqueIds.default([]),
+  important: z.boolean().default(false),
   targets: z
     .array(z.object({ channelId: z.string().min(1).max(100), scheduledAt: instantSchema }))
     .min(1)
@@ -543,6 +545,7 @@ export async function createPosts(actor: Actor, input: CreatePostsInput): Promis
             status: "planned",
             assigneeId: assignee?.id ?? null,
             createdById: a.id,
+            important: v.important,
             scheduledAt: t.scheduledAt,
             createdAt: now,
             updatedAt: now,
@@ -576,6 +579,7 @@ const patchSchema = z
     assigneeId: idSchema.nullable(),
     scheduledAt: instantSchema,
     assetIds: uniqueIds,
+    important: z.boolean(),
   })
   .partial()
   .strict();
@@ -607,7 +611,7 @@ export async function updatePost(actor: Actor, id: string, version: number, patc
 
       const set: Partial<typeof post.$inferInsert> = {};
       const changed = new Set<EditableField>();
-      const simple = ["title", "brief", "caption", "pillar", "product", "language", "channelId", "assigneeId"] as const;
+      const simple = ["title", "brief", "caption", "pillar", "product", "language", "channelId", "assigneeId", "important"] as const;
       for (const k of simple) {
         if (v[k] !== undefined && v[k] !== row[k]) {
           (set as Record<string, unknown>)[k] = v[k];
@@ -653,6 +657,7 @@ export async function updatePost(actor: Actor, id: string, version: number, patc
       if (changed.has("language")) edited.push(`${vi.common.language}: ${vi.language[row.language]} → ${vi.language[set.language!]}`);
       if (changed.has("pillar")) edited.push(`${vi.common.pillar}: ${vi.pillar[row.pillar]} → ${vi.pillar[set.pillar!]}`);
       if (changed.has("product")) edited.push(`${vi.common.product}: ${vi.product[row.product]} → ${vi.product[set.product!]}`);
+      if (changed.has("important")) edited.push(set.important ? vi.post.markedImportant : vi.post.unmarkedImportant);
       const texts = (["title", "brief", "caption"] as const).filter((f) => changed.has(f)).map((f) => FIELD_LABEL[f]);
       if (texts.length) edited.push(`Đã sửa: ${texts.join(", ")}`);
       if (edited.length) events.push({ type: "edited", note: edited.join(SEP) });

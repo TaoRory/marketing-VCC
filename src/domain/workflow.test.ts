@@ -3,6 +3,7 @@ import { CHANNEL_KINDS, POST_STATUSES, type Actor, type PostStatus } from "./typ
 import {
   allowedTransitions,
   canEdit,
+  needsCarefulReview,
   checkCorrectPublished,
   checkPublishProof,
   checkPublishedUrl,
@@ -125,8 +126,16 @@ describe("ghi nhận đã đăng", () => {
   });
 });
 
+describe("needsCarefulReview", () => {
+  it("chỉ tô đỏ bài quan trọng cho tới khi được duyệt", () => {
+    const red = POST_STATUSES.filter((status) => needsCarefulReview({ important: true, status }));
+    expect(red).toEqual(["planned", "in_progress", "in_review", "changes_requested"]);
+    expect(POST_STATUSES.some((status) => needsCarefulReview({ important: false, status }))).toBe(false);
+  });
+});
+
 describe("canEdit", () => {
-  const ALL = ["title", "brief", "caption", "pillar", "product", "language", "channelId", "assigneeId", "scheduledAt", "assetIds"];
+  const ALL = ["title", "brief", "caption", "pillar", "product", "language", "channelId", "assigneeId", "scheduledAt", "assetIds", "important"];
   for (const s of POST_STATUSES) {
     it(`trạng thái ${s}`, () => {
       const p = { status: s, assigneeId: editor.id };

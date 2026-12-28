@@ -171,6 +171,8 @@ export const post = pgTable(
     publishedVia: publishViaEnum("published_via"),
     externalId: text("external_id"), // id bài trên nền tảng, dùng khi có đăng tự động
     reviewNote: text("review_note"),
+    /** Bài cần giám đốc đọc kỹ trước khi duyệt: tô đỏ trong lịch và danh sách việc. */
+    important: boolean("important").notNull().default(false),
     version: integer("version").notNull().default(1),
     createdAt: ts("created_at").notNull().defaultNow(),
     updatedAt: ts("updated_at").notNull().defaultNow(),

@@ -15,7 +15,7 @@ import { EditPostSheet } from "./edit-post-sheet";
 import { FilterFields, useUrlFilters } from "./filters";
 import { buildQuery, dayMonth, fullDate, weekdayName } from "./format";
 import { BulkAssignBar } from "./bulk-assign-bar";
-import { AssigneeName, PostBadges, PostTitle } from "./post-card";
+import { AssigneeName, ImportantBadge, PostBadges, PostTitle, importantTint } from "./post-card";
 import { useToast } from "./toast-provider";
 import { WeekNav } from "./week-nav";
 
@@ -158,7 +158,7 @@ export function PlanView({ actor, week, today, params, posts, channels, shownCha
                   </div>
                   <ul className="divide-y divide-line">
                     {byDay.get(day)!.map((p) => (
-                      <li key={p.id} className="grid gap-1 px-2 py-3">
+                      <li key={p.id} className={`grid gap-1 px-2 py-3 ${importantTint(p)}`}>
                         <div className="flex items-center justify-between">
                           <span className="font-bold">{vnTime(p.scheduledAt)}</span>
                           {editButton(p)}
@@ -228,7 +228,7 @@ export function PlanView({ actor, week, today, params, posts, channels, shownCha
                       <td key={day} className="border-l border-line px-2! align-top!">
                         <div className="grid gap-3">
                           {byDay.get(day)!.filter((p) => p.channel.id === c.id).map((p) => (
-                            <div key={p.id} className="grid gap-0.5">
+                            <div key={p.id} className={`-mx-2 grid gap-0.5 px-2 ${importantTint(p)}`}>
                               <div className="flex items-center justify-between">
                                 <span className="font-bold">{vnTime(p.scheduledAt)}</span>{editButton(p)}
                               </div>
@@ -300,13 +300,14 @@ function AgendaItem({ post, lead, from, channel, action }: {
   action?: React.ReactNode;
 }) {
   return (
-    <li className="grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-start gap-x-2 py-3">
+    <li className={`-mx-4 grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-start gap-x-2 px-4 py-3 ${importantTint(post)}`}>
       <span className="font-bold">{lead}</span>
       <div className="grid gap-1 md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,1.4fr)] md:gap-x-4">
         {channel && <ChannelMark kind={post.channel.kind} label={post.channel.name} className="self-start md:order-2" />}
         <PostTitle post={post} from={from} className={channel ? "md:order-1" : "md:col-span-2"} />
         <span className="md:order-3"><AssigneeName post={post} avatar={false} /></span>
         <span className="flex flex-wrap content-start gap-1 md:order-4">
+          <ImportantBadge post={post} />
           <StatusBadge status={post.status} label={vi.status[post.status]} />
           {(post.dueState === "due" || post.dueState === "overdue") && <DueBadge state={post.dueState} label={vi.due[post.dueState]} />}
         </span>

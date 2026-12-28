@@ -42,6 +42,7 @@ export function CreatePostSheet({
   const [productChoice, setProduct] = useState<Product | null>(null);
   const [brief, setBrief] = useState("");
   const [caption, setCaption] = useState("");
+  const [important, setImportant] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [picking, setPicking] = useState(false);
   const [now] = useState(() => Date.now());
@@ -69,7 +70,7 @@ export function CreatePostSheet({
   const targetError = targetCodes.length === 0 ? undefined
     : targetCodes.includes("duplicate") ? vi.post.duplicateChannel : vi.post.fieldErrors.channelId;
 
-  const dirty = Boolean(title || brief || caption || assigneeId || pillar || channelIds.length > (defaultChannelId ? 1 : 0));
+  const dirty = Boolean(title || brief || caption || assigneeId || pillar || important || channelIds.length > (defaultChannelId ? 1 : 0));
   const discard = useDiscard(dirty, onClose);
 
   function submit() {
@@ -80,7 +81,7 @@ export function CreatePostSheet({
     }
     run(
       () => createPostsAction({
-        title, brief, caption, pillar, product,
+        title, brief, caption, pillar, product, important,
         assigneeId: assigneeId || null,
         assetIds: assets.map((a) => a.id),
         targets: targets.map((t) => ({ channelId: t.channel.id, scheduledAt: t.iso! })),
@@ -155,6 +156,12 @@ export function CreatePostSheet({
               {PRODUCTS.map((p) => <option key={p} value={p}>{vi.product[p]}</option>)}
             </Select>
           </Field>
+        </div>
+
+        <div>
+          <Checkbox label={vi.post.importantLabel} aria-describedby="new-important-hint" checked={important}
+            onChange={(e) => setImportant(e.target.checked)} />
+          <p id="new-important-hint" className="text-meta text-muted">{vi.post.importantHint}</p>
         </div>
 
         <section aria-labelledby="new-media" className="grid gap-2">

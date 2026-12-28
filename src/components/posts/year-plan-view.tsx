@@ -7,7 +7,7 @@ import type { ChannelView, PostView } from "@/domain/types";
 import { addDays, vnDate, vnTime } from "@/domain/week";
 import type { YearPlan } from "@/domain/year-plan";
 import { dayMonth, fullDate, weekLabel, weekdayName } from "./format";
-import { PostTitle } from "./post-card";
+import { ImportantBadge, PostTitle, importantTint } from "./post-card";
 
 const t = vi.yearPlan;
 export const YEAR_PLAN_VIEWS = ["quarter", "month", "week"] as const;
@@ -202,11 +202,12 @@ function WeekPost({ post }: { post: PostView }) {
   const day = vnDate(post.scheduledAt);
   const angle = angleOf(post.brief);
   return (
-    <li className="keep-together grid gap-1 py-3">
+    <li className={`keep-together grid gap-1 py-3 ${post.important ? "px-3" : ""} ${importantTint(post)}`}>
       <p className="text-meta text-muted">{weekdayName(day)} {dayMonth(day)}, {vnTime(post.scheduledAt)}</p>
       <PostTitle post={post} from={hrefOf("week")} className="[&>span]:line-clamp-none!" />
       {angle && <p className="text-muted">{angle}</p>}
       <p className="flex flex-wrap gap-1">
+        <ImportantBadge post={post} />
         <StatusBadge status={post.status} label={vi.status[post.status]} />
         <Badge>{vi.pillar[post.pillar]}</Badge>
       </p>

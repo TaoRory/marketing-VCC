@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Button, Dialog, Field, Input, Select, Sheet, Textarea } from "@/components/ui";
+import { Button, Checkbox, Dialog, Field, Input, Select, Sheet, Textarea } from "@/components/ui";
 import { vi } from "@/content/vi";
 import {
   LANGUAGES, PILLARS, PRODUCTS, type ChannelView, type Language, type MemberView, type Pillar, type PostView, type Product,
@@ -21,6 +21,7 @@ type Values = {
   channelId: string;
   assigneeId: string;
   when: { date: string; time: string };
+  important: boolean;
 };
 
 const valuesOf = (p: PostView): Values => ({
@@ -32,6 +33,7 @@ const valuesOf = (p: PostView): Values => ({
   channelId: p.channel.id,
   assigneeId: p.assignee?.id ?? "",
   when: { date: vnDate(p.scheduledAt), time: vnTime(p.scheduledAt) },
+  important: p.important,
 });
 
 export type EditPostSheetProps = {
@@ -70,6 +72,7 @@ export function EditPostSheet({ post, members, channels, onClose }: EditPostShee
   if (movedChannel) patch.channelId = v.channelId;
   if (movedChannel || v.language !== saved.language) patch.language = v.language;
   if (v.assigneeId !== saved.assigneeId) patch.assigneeId = v.assigneeId || null;
+  if (v.important !== saved.important) patch.important = v.important;
   if (movedTime && iso) patch.scheduledAt = iso;
   const dirty = Object.keys(patch).length > 0 || movedTime;
   const discard = useDiscard(dirty, onClose);
@@ -140,6 +143,11 @@ export function EditPostSheet({ post, members, channels, onClose }: EditPostShee
         </Field>
         <DateTimeFields id="edit-when" {...v.when} onChange={(when) => edit("when", when)} error={timeError}
           labels={{ date: vi.post.date, time: vi.post.time }} hint={hint(movedTime, fullDateTime(post.scheduledAt), vi.common.timezone)} />
+        <div>
+          <Checkbox label={vi.post.importantLabel} aria-describedby="edit-important-hint" checked={v.important}
+            onChange={(e) => edit("important", e.target.checked)} />
+          <p id="edit-important-hint" className="text-meta text-muted">{vi.post.importantHint}</p>
+        </div>
         {full && (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field htmlFor="edit-pillar" label={vi.common.pillar} hint={hint("pillar" in patch, vi.pillar[saved.pillar])}>

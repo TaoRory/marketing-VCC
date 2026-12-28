@@ -3,6 +3,10 @@
 
 import type { Actor, ChannelKind, ErrorCode, PostStatus } from "./types";
 
+/** Còn phải đọc kỹ: bài quan trọng chưa được duyệt. Duyệt xong thì thôi tô đỏ, chỉ còn nhãn. */
+export const needsCarefulReview = (post: { important: boolean; status: PostStatus }): boolean =>
+  post.important && !["approved", "published", "cancelled"].includes(post.status);
+
 /** Đủ thông tin để xét quyền: nhận PostView (assignee) hoặc dòng DB (assigneeId). */
 export type WorkflowPost = {
   status: PostStatus;
@@ -46,6 +50,7 @@ export const EDITABLE_FIELDS = [
   "assigneeId",
   "scheduledAt",
   "assetIds",
+  "important",
 ] as const;
 export type EditableField = (typeof EDITABLE_FIELDS)[number];
 

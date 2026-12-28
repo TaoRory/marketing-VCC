@@ -9,7 +9,7 @@ import { Button, ChannelMark, Dialog, Field, IconButton, StatusBadge, Textarea }
 import { vi } from "@/content/vi";
 import type { Actor, AssetView, ChannelView, MemberView, PostEventView, PostStatus, PostView, Result } from "@/domain/types";
 import { vnDate, vnTime, weekStartOf } from "@/domain/week";
-import { allowedTransitions, canEdit, isAssignee } from "@/domain/workflow";
+import { allowedTransitions, canEdit, isAssignee, needsCarefulReview } from "@/domain/workflow";
 import { correctPublishedAction, recordPublishedAction, revertPublishedAction, transitionPostAction, updatePostAction } from "@/server/actions";
 import { EditPostSheet } from "./edit-post-sheet";
 import { ActionAlert, ConfirmDialog, Disclosure, fieldProps, useAction, vnNow, type ActionError } from "./form";
@@ -261,6 +261,12 @@ export function PostDetail({ actor, post, events, siblings, channels, members, f
         </section>
 
         <div className="grid min-w-0 content-start gap-4 min-[60rem]:col-start-1 min-[60rem]:row-span-2 min-[60rem]:row-start-1">
+          {needsCarefulReview(post) && (
+            <section aria-labelledby="important-note" className="rounded-panel border border-danger bg-danger-soft px-4 py-3 text-danger md:px-6">
+              <h2 id="important-note" className="text-body">{vi.post.importantLabel}</h2>
+              <p className="text-ink">{vi.post.importantReview}</p>
+            </section>
+          )}
           {post.reviewNote && post.status !== "published" && (
             <section aria-labelledby="review-note" className="rounded-panel border border-warning bg-warning-soft px-4 py-3 text-warning md:px-6">
               <h2 id="review-note" className="text-body">{vi.post.reviewNote}</h2>

@@ -1,0 +1,1 @@
+ALTER TABLE "post" ADD COLUMN "important" boolean DEFAULT false NOT NULL;
